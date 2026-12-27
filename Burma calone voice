@@ -19,21 +19,18 @@
 <body>
   <div class="card">
     <h3>Burmese Auto Dub + Subtitle</h3>
-    <label>Backend `/dub-video` URL (HTTPS)</label>
     <input id="api" type="text" placeholder="https://your-backend.example.com/dub-video" />
     <input id="videoFile" type="file" accept="video/*" />
     <button id="runBtn" type="button">မြန်မာအသံ + စာတန်း ထုတ်မယ်</button>
     <button id="dlBtn" class="sec" type="button" disabled>Download MP4</button>
-    <div id="status">GitHub Pages ready — Backend URL ထည့်ပြီး ဗီဒီယို ရွေးပါ</div>
+    <div id="status">Ready</div>
     <video id="preview" controls playsinline></video>
   </div>
-
   <div class="card">
-    <h4>Quick Burmese TTS + SRT (Offline Test)</h4>
+    <h4>Quick Burmese TTS</h4>
     <textarea id="script" rows="3">မင်္ဂလာပါ။ ဒီဗီဒီယိုလေးကို ကြည့်ကြရအောင်။</textarea>
     <button id="ttsBtn" class="sec" type="button">TTS စမ်းဖတ်မယ်</button>
   </div>
-
   <script>
     let outUrl = null;
     const statusEl = document.getElementById("status");
@@ -44,16 +41,12 @@
     runBtn.onclick = async () => {
       const api = document.getElementById("api").value.trim();
       const file = document.getElementById("videoFile").files[0];
-      if (!api) return alert("Backend URL ထည့်ပါ");
-      if (!file) return alert("ဗီဒီယို ရွေးပါ");
-
+      if (!api || !file) return alert("URL နဲ့ ဗီဒီယို ရွေးပါ");
       const fd = new FormData();
       fd.append("video", file);
-
       runBtn.disabled = true;
       dlBtn.disabled = true;
       statusEl.textContent = "Processing...";
-
       try {
         const res = await fetch(api, { method: "POST", body: fd });
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -62,7 +55,7 @@
         outUrl = URL.createObjectURL(blob);
         preview.src = outUrl;
         dlBtn.disabled = false;
-        statusEl.textContent = "ပြီးပါပြီ။ Preview ကြည့်ပြီး Download နှိပ်ပါ။";
+        statusEl.textContent = "Done";
       } catch (e) {
         statusEl.textContent = "Error: " + e.message;
       } finally {

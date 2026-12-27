@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burmese Video Dubber (Web)</title>
+  <style>
+    body { font-family: sans-serif; max-width: 540px; margin: 24px auto; padding: 14px; background: #0b1120; color: #f8fafc; }
+    .box { background: #1e293b; padding: 16px; border-radius: 12px; }
+    input, button { width: 100%; margin-top: 10px; padding: 12px; border-radius: 8px; border: 0; font-weight: 600; box-sizing: border-box; }
+    input[type="text"] { background: #0f172a; color: #fff; border: 1px solid #334155; }
+    button { background: #16a34a; color: #fff; cursor: pointer; }
+    button.dl { background: #2563eb; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    video { width: 100%; margin-top: 12px; border-radius: 10px; background: #000; }
+    #status { margin-top: 10px; font-size: 13px; color: #94a3b8; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Burmese Auto Dub + Subtitle (Web)</h3>
+    <input id="api" type="text" value="http://localhost:8000/dub-video" />
+    <input id="videoFile" type="file" accept="video/*" />
+    <button id="runBtn" type="button">မြန်မာအသံ + စာတန်း ထုတ်မယ်</button>
+    <button id="saveBtn" class="dl" type="button" disabled>Download MP4</button>
+    <div id="status">ဗီဒီယို ရွေးပါ</div>
+    <video id="preview" controls playsinline></video>
+  </div>
+
+  <script>
+    let outputBlob = null;
+    let objectUrl = null;
+
+    const statusEl = document.getElementById("status");
+    const preview = document.getElementById("preview");
+    const saveBtn = document.getElementById("saveBtn");
+    const runBtn = document.getElementById("runBtn");
+
+    document.getElementById("runBtn").onclick = async () => {
+      const file = document.getElementById("videoFile").files[0];
+      const url = document.getElementById("api").value.trim();
+      if (!file) return alert("ဗီဒီယို ရွေးပါ");
+
+      const fd = new FormData();
+      fd.append("video", file);
+
+      runBtn.disabled = true;
+      saveBtn.disabled = true;
+      statusEl.textContent = "Uploading & dubbing...";
+
+      try {
+        const res = await fetch(url, { method: "POST", body: fd });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        outputBlob = await res.blob();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(outputBlob);
+
+        preview.src = objectUrl;
+        saveBtn.disabled = false;
+        statusEl.textContent = "ပြီးပါပြီ။ Preview ကြည့်ပြီး Download MP4 နှိပ်နိုင်ပါတယ်။";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        runBtn.disabled = false;
+      }
+    };
+
+    saveBtn.onclick = () => {
+      if (!outputBlob || !objectUrl) return;
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = "burmese_dub_" + Date.now() + ".mp4";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      statusEl.textContent = "Download စတင်ပါပြီ (Browser Downloads ထဲ ရောက်ပါမယ်)။";
+    };
+  </script>
+</body>
+</html>
